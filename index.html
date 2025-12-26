@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RH System | Envío de Información</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+
+<!-- Firebase v8 -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<style>
+:root {
+    --primary: #a8b0d3;
+    --primary-dark: #3a56d4;
+    --secondary: #7209b7;
+    --success: #4cc9f0;
+    --danger: #f72585;
+    --light: #f8f9fa;
+    --dark: #212529;
+    --gray: #6c757d;
+    --shadow: 0 10px 20px rgba(0,0,0,0.1);
+    --radius: 12px;
+    --transition: all 0.3s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(135deg, #99a2ca 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 900px;
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    animation: fadeIn 0.8s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Header */
+.header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 30px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+    background-size: 20px 20px;
+    animation: float 20s linear infinite;
+}
+
+@keyframes float {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    100% { transform: translate(-10px, -10px) rotate(360deg); }
+}
+
+.header h1 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+}
+
+.header p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    position: relative;
+    z-index: 1;
+}
+
+/* Tabs */
+.tabs-container {
+    padding: 30px;
+}
+
+.tabs {
+    display: flex;
+    background: var(--light);
+    border-radius: 50px;
+    padding: 5px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 18px;
+    background: none;
+    border: none;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--gray);
+    cursor: pointer;
+    border-radius: 50px;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.tab-btn:hover {
+    color: var(--primary);
+    transform: translateY(-2px);
+}
+
+.tab-btn.active {
+    background: white;
+    color: var(--primary);
+    box-shadow: 0 4px 15px rgba(67, 97, 238, 0.2);
+}
+
+.tab-content {
+    display: none;
+    animation: slideUp 0.5s ease;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* Form Styles */
+.form-container {
+    background: white;
+    border-radius: var(--radius);
+    padding: 0;
+}
+
+.sucursal-selector {
+    background: linear-gradient(135deg, #f5f7ff, #eef1ff);
+    padding: 25px;
+    border-radius: var(--radius);
+    margin-bottom: 30px;
+    border: 2px dashed #c1c8ff;
+    transition: var(--transition);
+}
+
+.sucursal-selector:hover {
+    border-color: var(--primary);
+    transform: translateY(-3px);
+}
+
+.sucursal-selector label {
+    display: block;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 12px;
+    font-size: 1.1rem;
+}
+
+.select-wrapper {
+    position: relative;
+}
+
+.select-wrapper i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--primary);
+    z-index: 1;
+}
+
+.sucursal-select {
+    width: 100%;
+    padding: 15px 15px 15px 45px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-family: 'Roboto', sans-serif;
+    background: white;
+    appearance: none;
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.sucursal-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+    outline: none;
+}
+
+.form-group {
+    margin-bottom: 25px;
+    animation: fadeIn 0.6s ease;
+}
+
+.form-group label {
+    display: block;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 10px;
+    font-size: 1rem;
+}
+
+.required::after {
+    content: " *";
+    color: var(--danger);
+}
+
+.form-input, .form-textarea {
+    width: 100%;
+    padding: 15px 20px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-family: 'Roboto', sans-serif;
+    transition: var(--transition);
+}
+
+.form-input:focus, .form-textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+    outline: none;
+}
+
+.form-textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+.input-with-icon {
+    position: relative;
+}
+
+.input-with-icon i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gray);
+}
+
+.input-with-icon input {
+    padding-left: 45px;
+}
+
+/* Submit Button */
+.submit-btn {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    border: none;
+    padding: 18px 30px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    border-radius: 50px;
+    cursor: pointer;
+    width: 100%;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 20px;
+    box-shadow: 0 6px 20px rgba(67, 97, 238, 0.3);
+}
+
+.submit-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(67, 97, 238, 0.4);
+}
+
+.submit-btn:active {
+    transform: translateY(-1px);
+}
+
+/* Status Message */
+.status-message {
+    margin-top: 25px;
+    padding: 15px 20px;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: 500;
+    display: none;
+    animation: slideIn 0.5s ease;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.status-success {
+    background: rgba(76, 201, 240, 0.1);
+    color: #0a7c8c;
+    border: 2px solid #4cc9f0;
+}
+
+.status-error {
+    background: rgba(247, 37, 133, 0.1);
+    color: #c2185b;
+    border: 2px solid #f72585;
+}
+
+/* Footer */
+.footer {
+    text-align: center;
+    padding: 20px;
+    background: var(--light);
+    color: var(--gray);
+    font-size: 0.9rem;
+    border-top: 1px solid #e9ecef;
+}
+
+/* Animations */
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.pulse {
+    animation: pulse 2s infinite;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .header h1 {
+        font-size: 2rem;
+    }
+    
+    .tabs {
+        flex-direction: column;
+        border-radius: var(--radius);
+    }
+    
+    .tab-btn {
+        border-radius: var(--radius);
+        margin-bottom: 5px;
+    }
+    
+    .container {
+        margin: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1><i class="fas fa-network-wired"></i> RH System</h1>
+        <p>Sistema de gestión de recursos humanos</p>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="tabs-container">
+        <!-- Tabs Navigation -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="nominas">
+                <i class="fas fa-file-invoice-dollar"></i> Nóminas
+            </button>
+            <button class="tab-btn" data-tab="alta">
+                <i class="fas fa-user-plus"></i> Alta de Personal
+            </button>
+        </div>
+        
+        <!-- Nóminas Tab -->
+        <div class="tab-content active" id="nominas-tab">
+            <div class="form-container">
+                <div class="sucursal-selector">
+                    <label for="sucursal-nominas" class="required"><i class="fas fa-building"></i> Seleccione sucursal:</label>
+                    <div class="select-wrapper">
+                        <i class="fas fa-chevron-down"></i>
+                        <select id="sucursal-nominas" class="sucursal-select">
+                            <option value="">-- Seleccione una sucursal --</option>
+                            <option>CONCORDIA</option>
+                            <option>NEXXUS</option>
+                            <option>RÓMULO</option>
+                            <option>REPÚBLICA MEXICANA</option>
+                            <option>JUÁREZ</option>
+                            <option>PUERTA DE HIERRO</option>
+                            <option>DLAGO</option>
+                            <option>CENTRIKA</option>
+                            <option>REVOLUCIÓN</option>
+                            <option>CUMBRES</option>
+                            <option>VALLE</option>
+                            <option>HUINALÁ</option>
+                            <option>TELÉFONOS</option>
+                            <option>MONTECARLO</option>
+                            <option>BARRAGÁN</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="mensaje-nominas" class="required"><i class="fas fa-link"></i> URL de la nómina:</label>
+                    <textarea id="mensaje-nominas" class="form-textarea" placeholder="Ingrese la información detallada sobre nóminas..."></textarea>
+                </div>
+                
+                <button class="submit-btn pulse" id="enviar-nominas">
+                    <i class="fas fa-paper-plane"></i> Enviar Información de Nómina
+                </button>
+            </div>
+        </div>
+        
+        <!-- Alta de Personal Tab -->
+        <div class="tab-content" id="alta-tab">
+            <div class="form-container">
+                <div class="sucursal-selector">
+                    <label for="sucursal-alta" class="required"><i class="fas fa-building"></i> Seleccione sucursal:</label>
+                    <div class="select-wrapper">
+                        <i class="fas fa-chevron-down"></i>
+                        <select id="sucursal-alta" class="sucursal-select">
+                            <option value="">-- Seleccione una sucursal --</option>
+                            <option>CONCORDIA</option>
+                            <option>NEXXUS</option>
+                            <option>RÓMULO</option>
+                            <option>REPÚBLICA MEXICANA</option>
+                            <option>JUÁREZ</option>
+                            <option>PUERTA DE HIERRO</option>
+                            <option>DLAGO</option>
+                            <option>CENTRIKA</option>
+                            <option>REVOLUCIÓN</option>
+                            <option>CUMBRES</option>
+                            <option>VALLE</option>
+                            <option>HUINALÁ</option>
+                            <option>TELÉFONOS</option>
+                            <option>MONTECARLO</option>
+                            <option>BARRAGÁN</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="nombre-alta" class="required"><i class="fas fa-user"></i> Nombre completo:</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="nombre-alta" class="form-input" placeholder="Ej: JUAN PEREZ CRUZ">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="identificacion-alta" class="required"><i class="fas fa-id-card"></i> URL de la identificación:</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-link"></i>
+                        <input type="text" id="identificacion-alta" class="form-input" placeholder="Ej: https://drive.google.com/identificacion.jpg">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="fotografia-alta" class="required"><i class="fas fa-camera"></i> URL de la foto:</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-link"></i>
+                        <input type="text" id="fotografia-alta" class="form-input" placeholder="Ej: https://drive.google.com/foto.jpg">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="telefono-alta"><i class="fas fa-phone"></i> Teléfono:</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-phone"></i>
+                        <input type="tel" id="telefono-alta" class="form-input" placeholder="Ej: 55-1234-5678">
+                    </div>
+                </div>
+                
+                <button class="submit-btn pulse" id="enviar-alta">
+                    <i class="fas fa-user-plus"></i> Registrar Alta de Personal
+                </button>
+            </div>
+        </div>
+        
+        <!-- Status Message -->
+        <div id="status" class="status-message"></div>
+    </div>
+    
+    <!-- Footer -->
+    <div class="footer">
+        <p><i class="fas fa-lock"></i> Sistema seguro | <i class="fas fa-sync-alt"></i> Actualización en tiempo real</p>
+        <p>© 2025 RH System - Todos los derechos reservados</p>
+    </div>
+</div>
+
+<script>
+// Configuración de Firebase
+const firebaseConfig = {
+  apiKey: "AIzaSyCo8z75hsUL9fp-kpebXYpAdWjfAW41lpE",
+  authDomain: "nomina-6d65f.firebaseapp.com",
+  databaseURL: "https://nomina-6d65f-default-rtdb.firebaseio.com",
+  projectId: "nomina-6d65f",
+  storageBucket: "nomina-6d65f.appspot.com",
+  messagingSenderId: "848593902120",
+  appId: "1:848593902120:web:6a091a3db322e3358df31d"
+};
+
+// Inicializar Firebase
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// Elementos DOM
+const statusDiv = document.getElementById("status");
+
+// Sistema de pestañas
+document.querySelectorAll('.tab-btn').forEach(button => {
+    button.addEventListener('click', () => {
+        // Remover clase active de todos los botones y contenidos
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        
+        // Agregar clase active al botón clickeado
+        button.classList.add('active');
+        
+        // Mostrar el contenido correspondiente
+        const tabId = button.getAttribute('data-tab');
+        document.getElementById(`${tabId}-tab`).classList.add('active');
+    });
+});
+
+// Función para mostrar estado con animación
+function mostrarEstado(mensaje, tipo) {
+    statusDiv.textContent = mensaje;
+    statusDiv.className = `status-message status-${tipo}`;
+    statusDiv.style.display = 'block';
+    
+    // Reiniciar animación
+    statusDiv.style.animation = 'none';
+    setTimeout(() => {
+        statusDiv.style.animation = 'slideIn 0.5s ease';
+    }, 10);
+    
+    setTimeout(() => {
+        statusDiv.style.display = 'none';
+    }, 5000);
+}
+
+// Función para generar ID único
+function generarId() {
+    return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
+}
+
+// Enviar nómina
+document.getElementById('enviar-nominas').addEventListener('click', () => {
+    const sucursal = document.getElementById('sucursal-nominas').value;
+    const mensaje = document.getElementById('mensaje-nominas').value.trim();
+    
+    // Validaciones
+    if (!sucursal) {
+        mostrarEstado('Por favor, seleccione una sucursal', 'error');
+        return;
+    }
+    
+    if (!mensaje) {
+        mostrarEstado('Por favor, ingrese un mensaje sobre nóminas', 'error');
+        return;
+    }
+    
+    const id = generarId();
+    const timestamp = Date.now();
+    const fecha = new Date().toLocaleDateString('es-MX');
+    
+    // Guardar en Firebase
+    const datos = {
+        id: id,
+        tipo: 'nomina',
+        sucursal: sucursal,
+        mensaje: mensaje,
+        fecha: fecha,
+        timestamp: timestamp,
+        fechaCompleta: new Date().toLocaleString('es-MX')
+    };
+    
+    // Deshabilitar botón temporalmente
+    const btn = document.getElementById('enviar-nominas');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
+    btn.disabled = true;
+    
+    db.ref("mensajes/" + id).set(datos)
+        .then(() => {
+            mostrarEstado(`✅ Información de nómina enviada exitosamente a ${sucursal}`, 'success');
+            
+            // Limpiar formulario
+            document.getElementById('sucursal-nominas').value = '';
+            document.getElementById('mensaje-nominas').value = '';
+            
+            // Restaurar botón
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }, 2000);
+            
+        })
+        .catch(e => {
+            mostrarEstado('❌ Error al enviar: ' + e.message, 'error');
+            
+            // Intentar guardar en localStorage como respaldo
+            try {
+                const pendientes = JSON.parse(localStorage.getItem('rh_pendientes') || '[]');
+                pendientes.push({
+                    ...datos,
+                    _intento: 1,
+                    _error: e.message,
+                    _fechaPendiente: Date.now()
+                });
+                localStorage.setItem('rh_pendientes', JSON.stringify(pendientes));
+                mostrarEstado('⚠️ Datos guardados localmente. Se enviarán cuando haya conexión.', 'error');
+            } catch (err) {
+                console.error("Error guardando en localStorage:", err);
+            }
+            
+            // Restaurar botón
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+});
+
+// Enviar alta de personal
+document.getElementById('enviar-alta').addEventListener('click', () => {
+    const sucursal = document.getElementById('sucursal-alta').value;
+    const nombre = document.getElementById('nombre-alta').value.trim();
+    const identificacion = document.getElementById('identificacion-alta').value.trim();
+    const fotografia = document.getElementById('fotografia-alta').value.trim();
+    const telefono = document.getElementById('telefono-alta').value.trim();
+    
+    // Validaciones
+    if (!sucursal) {
+        mostrarEstado('Por favor, seleccione una sucursal', 'error');
+        return;
+    }
+    
+    if (!nombre) {
+        mostrarEstado('Por favor, ingrese el nombre completo', 'error');
+        return;
+    }
+    
+    if (!identificacion) {
+        mostrarEstado('Por favor, ingrese la URL de la identificación', 'error');
+        return;
+    }
+    
+    if (!fotografia) {
+        mostrarEstado('Por favor, ingrese la URL de la foto', 'error');
+        return;
+    }
+    
+    const id = generarId();
+    const timestamp = Date.now();
+    const fecha = new Date().toLocaleDateString('es-MX');
+    
+    // Guardar datos
+    const datos = {
+        id: id,
+        tipo: 'alta_personal',
+        sucursal: sucursal,
+        nombre: nombre,
+        identificacion: identificacion,
+        fotografia: fotografia,
+        telefono: telefono || 'No proporcionado',
+        fecha: fecha,
+        timestamp: timestamp,
+        fechaCompleta: new Date().toLocaleString('es-MX')
+    };
+    
+    // Deshabilitar botón temporalmente
+    const btn = document.getElementById('enviar-alta');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
+    btn.disabled = true;
+    
+    db.ref("mensajes/" + id).set(datos)
+        .then(() => {
+            mostrarEstado(`✅ Personal registrado exitosamente en ${sucursal}`, 'success');
+            
+            // Limpiar formulario
+            document.getElementById('sucursal-alta').value = '';
+            document.getElementById('nombre-alta').value = '';
+            document.getElementById('identificacion-alta').value = '';
+            document.getElementById('fotografia-alta').value = '';
+            document.getElementById('telefono-alta').value = '';
+            
+            // Restaurar botón
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }, 2000);
+        })
+        .catch(e => {
+            mostrarEstado('❌ Error al registrar: ' + e.message, 'error');
+            
+            // Intentar guardar en localStorage como respaldo
+            try {
+                const pendientes = JSON.parse(localStorage.getItem('rh_pendientes') || '[]');
+                pendientes.push({
+                    ...datos,
+                    _intento: 1,
+                    _error: e.message,
+                    _fechaPendiente: Date.now()
+                });
+                localStorage.setItem('rh_pendientes', JSON.stringify(pendientes));
+                mostrarEstado('⚠️ Datos guardados localmente. Se enviarán cuando haya conexión.', 'error');
+            } catch (err) {
+                console.error("Error guardando en localStorage:", err);
+            }
+            
+            // Restaurar botón
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+});
+
+// Función para sincronizar datos pendientes
+function sincronizarPendientes() {
+    try {
+        const pendientes = JSON.parse(localStorage.getItem('rh_pendientes') || '[]');
+        
+        if (pendientes.length > 0) {
+            console.log(`Intentando sincronizar ${pendientes.length} datos pendientes...`);
+            
+            // Filtrar datos viejos (más de 7 días)
+            const ahora = Date.now();
+            const nuevosPendientes = pendientes.filter(item => {
+                const diasViejo = (ahora - (item._fechaPendiente || ahora)) / (1000 * 60 * 60 * 24);
+                return diasViejo < 7;
+            });
+            
+            // Intentar enviar cada pendiente
+            nuevosPendientes.forEach((item, index) => {
+                setTimeout(() => {
+                    // Crear copia sin propiedades internas
+                    const datosParaEnviar = { ...item };
+                    delete datosParaEnviar._intento;
+                    delete datosParaEnviar._error;
+                    delete datosParaEnviar._fechaPendiente;
+                    
+                    db.ref("mensajes/" + item.id).set(datosParaEnviar)
+                        .then(() => {
+                            console.log("Dato pendiente sincronizado:", item.id);
+                            
+                            // Eliminar del array
+                            const idx = nuevosPendientes.findIndex(p => p.id === item.id);
+                            if (idx !== -1) {
+                                nuevosPendientes.splice(idx, 1);
+                                localStorage.setItem('rh_pendientes', JSON.stringify(nuevosPendientes));
+                            }
+                        })
+                        .catch(error => {
+                            console.error("Error sincronizando dato pendiente:", error);
+                            // Incrementar contador de intentos
+                            if (nuevosPendientes[index]) {
+                                nuevosPendientes[index]._intento = (nuevosPendientes[index]._intento || 0) + 1;
+                                nuevosPendientes[index]._error = error.message;
+                                localStorage.setItem('rh_pendientes', JSON.stringify(nuevosPendientes));
+                            }
+                        });
+                }, index * 1000); // Esperar 1 segundo entre cada envío
+            });
+        }
+    } catch (error) {
+        console.error("Error en sincronizarPendientes:", error);
+    }
+}
+
+// Sincronizar pendientes cada 30 segundos
+setInterval(sincronizarPendientes, 30000);
+
+// Sincronizar al cargar la página
+window.addEventListener('load', () => {
+    setTimeout(sincronizarPendientes, 2000);
+    
+    // Mostrar si hay pendientes
+    try {
+        const pendientes = JSON.parse(localStorage.getItem('rh_pendientes') || '[]');
+        if (pendientes.length > 0) {
+            mostrarEstado(`⚠️ Tienes ${pendientes.length} datos pendientes por sincronizar`, 'error');
+        }
+    } catch (e) {
+        console.error("Error verificando pendientes:", e);
+    }
+});
+
+// Verificar conexión
+const connectedRef = db.ref(".info/connected");
+connectedRef.on("value", (snap) => {
+    if (snap.val() === true) {
+        console.log("Conectado a Firebase");
+        // Intentar sincronizar cuando se conecte
+        sincronizarPendientes();
+    } else {
+        console.log("Desconectado de Firebase");
+    }
+});
+</script>
+</body>
+</html>
